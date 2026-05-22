@@ -1,0 +1,1515 @@
+```react
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Search, 
+  Sparkles, 
+  MessageSquare, 
+  Calendar, 
+  User, 
+  MapPin, 
+  Star, 
+  ChevronRight, 
+  SlidersHorizontal, 
+  Percent, 
+  Heart, 
+  Share2, 
+  CheckCircle, 
+  ChevronLeft, 
+  X, 
+  ChevronDown, 
+  TrendingUp, 
+  Info,
+  ThumbsUp,
+  Image as ImageIcon,
+  Sun,
+  Moon,
+  Plus,
+  Send,
+  Award,
+  Bell,
+  HeartCrack,
+  Clock,
+  PhoneCall,
+  Ticket,
+  Map,
+  ShieldCheck,
+  Zap,
+  Filter,
+  Check,
+  ChevronUp
+} from 'lucide-react';
+
+// ============================================================================
+// CONSTANTS & INITIAL DATA (ฐานข้อมูลเริ่มต้นของ VELA Thailand ระดับไฮเอนด์)
+// ============================================================================
+
+const CATEGORIES = [
+  { id: 'all', name: 'ทั้งหมด', icon: '✨' },
+  { id: 'nose', name: 'ศัลยกรรมจมูก', icon: '👃' },
+  { id: 'eyes', name: 'ทำตา 2 ชั้น', icon: '👁️' },
+  { id: 'skin', name: 'ผิวพรรณ/เลเซอร์', icon: '✨' },
+  { id: 'filler', name: 'ฟิลเลอร์/โบท็อกซ์', icon: '💉' },
+  { id: 'breast', name: 'เสริมหน้าอก', icon: '🍒' },
+];
+
+const INITIAL_DEALS = [
+  {
+    id: 'd1',
+    title: 'ศัลยกรรมเสริมจมูกเทคนิค Semi-Open ซิลิโคนอเมริกาเกรดพรีเมียม',
+    clinicName: 'SLC Aesthetic Clinic',
+    clinicId: 'c1',
+    category: 'nose',
+    rating: 4.9,
+    reviewsCount: 342,
+    originalPrice: 35000,
+    discountedPrice: 15900,
+    discountPercent: 54,
+    depositPrice: 1000,
+    remainingPrice: 14900,
+    image: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80',
+    tags: ['ผ่อน 0% นาน 10 ด.', 'รับประกันทรง 1 ปี', 'ฟรีค่ายากลับบ้าน'],
+    location: 'สยามสแควร์ ซอย 2, กรุงเทพฯ',
+    phone: '02-001-1234',
+    details: 'เสริมจมูกปรับโครงสร้างเทคนิค Semi-Open เพื่อรูปทรงจมูกสโลปปลายพุ่งละมุนตา เหมาะสำหรับเนื้อจมูกน้อย ป้องกันปัญหาการทะลุในอนาคตด้วยเนื้อเยื่อเทียมรองปลายจมูกระดับการแพทย์ ดำเนินการโดยแพทย์ผู้เชี่ยวชาญเฉพาะทางศัลยกรรมตกแต่ง',
+    features: ['วิเคราะห์โครงสร้างใบหน้า 3 มิติก่อนทำ', 'ซิลิโคนUSAเกรดฝังแพทย์รับประกันของแท้', 'ห้องผ่าตัดมาตรฐานปลอดเชื้อ Positive Pressure']
+  },
+  {
+    id: 'd2',
+    title: 'โปรแกรมฉีดโบท็อกซ์ริ้วรอยทั่วใบหน้า + ลิฟต์กรอบหน้า (Allergan USA) 100 U',
+    clinicName: 'V Square Clinic',
+    clinicId: 'c2',
+    category: 'filler',
+    rating: 4.8,
+    reviewsCount: 512,
+    originalPrice: 18000,
+    discountedPrice: 8900,
+    discountPercent: 50,
+    depositPrice: 1000,
+    remainingPrice: 7900,
+    image: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=600&q=80',
+    tags: ['เปิดกล่องต่อหน้า', 'ดึงยาหมดขวด', 'สแกน QR ตรวจแท้'],
+    location: 'เซ็นทรัลพลาซา ลาดพร้าว ชั้น 5, กรุงเทพฯ',
+    phone: '02-002-5678',
+    details: 'คืนความอ่อนเยาว์ ลบเลือนริ้วรอยเหี่ยวย่นรอบดวงตา หน้าผาก หว่างคิ้ว และลิฟต์หน้าวีเชปด้วยท็อกซินแบรนด์แท้อันดับหนึ่งจากอเมริกา ละลายจุดเกร็งกล้ามเนื้อได้อย่างเป็นธรรมชาติ ยิ้มไม่แข็ง ไม่ตึงเกินไป',
+    features: ['ทีมจักษุแพทย์และแพทย์เฉพาะทางผิวพรรณ', 'แถมฟรีนัดคิวติดตามผลใน 14 วัน', 'แกะกล่องใหม่ ตรวจเช็กหมายเลขการผลิตได้จริง']
+  },
+  {
+    id: 'd3',
+    title: 'ทำตา 2 ชั้น เทคนิคกรีดสั้นแผลมินิ บวมช้ำน้อย โดยจักษุแพทย์ตกแต่ง',
+    clinicName: 'Masterpiece Hospital',
+    clinicId: 'c3',
+    category: 'eyes',
+    rating: 4.7,
+    reviewsCount: 189,
+    originalPrice: 45000,
+    discountedPrice: 21900,
+    discountPercent: 51,
+    depositPrice: 1000,
+    remainingPrice: 20900,
+    image: 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=600&q=80',
+    tags: ['บวมช้ำน้อย', 'แผลมินิมอลเย็บละเอียด', 'ฟรีเลเซอร์ลดรอยบวม'],
+    location: 'ถนนสุโขทัย เขตดุสิต, กรุงเทพฯ',
+    phone: '02-003-9999',
+    details: 'เนรมิตดวงตาสดใส มีเสน่ห์แบบสาวเกาหลี ด้วยเทคนิคพิเศษกรีดสั้นและยึดกล้ามเนื้อตา แผลขนาดเล็กเพียงไม่กี่มิลลิเมตร ซ่อนแผลเย็บในแนวชั้นตาธรรมชาติ บวมน้อยมากสามารถกลับไปทำงานได้ในวันถัดไป',
+    features: ['ดูแลโดยแพทย์เฉพาะทางด้านดวงตาตกแต่งโดยตรง', 'เทคนิคเลเซอร์ควบคุมการช้ำระดับอณูผิว', 'ออกแบบชั้นตาให้ตอบรับกับแนวคิ้วและความกว้างกระดูกเบ้าตา']
+  },
+  {
+    id: 'd4',
+    title: 'Ultraformer III ยกกระชับผิว 300 Shots ทั่วใบหน้า เหนียง และลำคอ',
+    clinicName: 'Apex Medical Center',
+    clinicId: 'c4',
+    category: 'skin',
+    rating: 4.9,
+    reviewsCount: 275,
+    originalPrice: 25000,
+    discountedPrice: 12900,
+    discountPercent: 48,
+    depositPrice: 1000,
+    remainingPrice: 11900,
+    image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=600&q=80',
+    tags: ['เครื่องแท้ผ่าน อย.', 'ยิงพลังงานจำกัดเฉพาะบุคคล', 'ไม่จำกัดเวลา'],
+    location: 'ซอยสุขุมวิท 55 (ทองหล่อ), กรุงเทพฯ',
+    phone: '02-004-8888',
+    details: 'ยกกระชับผิวพรรณที่หย่อนคล้อย สลายชั้นไขมันส่วนเกินบริเวณแก้มล่าง เหนียงลำคอ ด้วยเทคโนโลยีคลื่นโฟกัสอัลตราซาวด์พลังงานสูงกระตุ้นการสร้างโครงตาข่ายคอลลาเจนใต้ผิวระดับลึก ไม่เจ็บ ไม่ทิ้งรอยแผลเปิด',
+    features: ['ยิงโดยแพทย์ผู้ผ่านการรับรองจากบริษัทแม่', 'เห็นผลการเปลี่ยนแปลงทันที 20-30% และชัดเจนสุดใน 2 เดือน', 'สามารถแต่งหน้าใช้ชีวิตประจำวันต่อได้ทันทีหลังทำ']
+  }
+];
+
+const INITIAL_REVIEWS = [
+  {
+    id: 'r1',
+    userName: 'น้องพลอย รีวิวสวย',
+    userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+    clinicName: 'SLC Aesthetic Clinic',
+    category: 'ศัลยกรรมจมูก',
+    date: '2 วันที่แล้ว',
+    rating: 5,
+    comment: 'ประทับใจมากค่ะ ทำจมูกเทคนิค Semi-open กับคุณหมอที่ SLC บวมน้อยมาก วันที่ 5 ก็แต่งหน้าเบาๆ ออกไปช้อปปิ้งได้แล้ว ทรงสโลปปลายพุ่งเข้ากับมิติใบหน้าของพลอยสุดๆ พี่ๆ เจ้าหน้าที่ดูแลดีมาก ติดตามอาการเก่งสุดๆ ขอบคุณแอป VELA ที่แนะนำและช่วยแชร์ดีลสุดคุ้มแบบนี้นะคะ เลิฟเลย!',
+    beforeImage: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=500&q=80',
+    afterImage: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80',
+    likes: 142,
+    isLiked: false,
+    comments: [
+      { id: 'c_r1_1', user: 'คุณบิวตี้เคส', text: 'ทรงสวยเป๊ะมากเลยค่ะคุณพลอย เจ็บตอนฉีดยาชามากไหมคะ?', date: '1 วันที่แล้ว' },
+      { id: 'c_r1_2', user: 'น้องพลอย รีวิวสวย', text: 'ขอบคุณค่า เจ็บนิดเดียวเหมือนมดกัดตอนเข็มแรกค่ะ หลังจากนั้นไม่รู้สึกอะไรเลย คุณหมอมือเบามากจริง ๆ ค่ะ', date: '12 ชม. ที่แล้ว' }
+    ]
+  },
+  {
+    id: 'r2',
+    userName: 'K.Maylada',
+    userAvatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80',
+    clinicName: 'V Square Clinic',
+    category: 'ฟิลเลอร์ใต้ตา',
+    date: '1 สัปดาห์ที่แล้ว',
+    rating: 5,
+    comment: 'ตัดสินใจเติมฟิลเลอร์ใต้ตาที่ V Square มาแล้วหน้าดูสดชื่น ตื่นขึ้นมาไม่โทรมเลยค่ะ คุณหมออธิบายโครงกระดูกเบ้าตาและปัญหาชั้นกล้ามเนื้อละเอียดมาก ไม่มียัดเยียดคอร์สอื่นเลย ที่สำคัญแกะกล่องสแกนคิวอาร์ตรวจความแท้ได้ต่อหน้า มั่นใจที่สุด สั่งจองมัดจำโปรดีๆ จากแอป VELA สะดวกและได้ส่วนลดเยอะจริงค่ะ',
+    beforeImage: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=500&q=80',
+    afterImage: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',
+    likes: 98,
+    isLiked: false,
+    comments: []
+  }
+];
+
+const INITIAL_FORUM_POSTS = [
+  {
+    id: 'p1',
+    title: 'ทำจมูกครั้งแรก เตรียมตัวยังไงบ้างคะ? ขอเช็คลิสต์หน่อยค่ะ 🥺',
+    author: 'Cookie_Cute',
+    authorAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+    views: 1420,
+    replies: [
+      { id: 'rep1_1', user: 'Bibi_Th', text: 'เตรียมน้ำมะพร้าว ใบบัวบกสกัดเข้มข้นไว้เลยค่ะ ช่วยลดอาการบวมเขียวช้ำดีมาก', date: '1 วันที่แล้ว' },
+      { id: 'rep1_2', user: 'Grace_Skin', text: 'งดรับประทานอาหารเสริม วิตามินบำรุง และแอลกอฮอล์อย่างน้อย 2 สัปดาห์ก่อนเข้ารับการผ่าตัด สำคัญมาก ๆ นะคะ', date: '21 ชม. ที่แล้ว' }
+    ],
+    tag: 'ถามตอบปัญหา',
+    content: 'ตามหัวข้อเลยค่ะสาวๆ ตื่นเต้นมาก กำลังจะไปทำสัปดาห์หน้า แอบมาส่องดูรีวิวและค้นหาโปรดีๆ ในแอป VELA มาระยะนึงจนได้คลินิกที่ชอบแล้ว อยากรบกวนถามรุ่นพี่สายความงามช่วยแชร์เช็คลิสต์ว่าต้องเตรียมยา ของกิน หรือเตรียมสภาพจิตใจยังไงบ้างคะ'
+  },
+  {
+    id: 'p2',
+    title: 'แจกพิกัดคลินิกฉีดแฟตลดเหนียงผ่าน อย. ไทย ราคาหลักพันเห็นผลจริง ไม่แสบไม่บวม!',
+    author: 'Pang_BeautyBlogger',
+    authorAvatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=150&q=80',
+    views: 3105,
+    replies: [
+      { id: 'rep2_1', user: 'Mook_11', text: 'ขอบคุณมาก ๆ สำหรับพิกัดนะคะ กำลังหาดีลลดเหนียงแก้มตอบหน้าเรียวในแอป VELA พอดีเลยค่ะ เดี๋ยวต้องตามไปจัดพิกัดนี้แน่นอนค่ะ', date: '3 วันที่แล้ว' }
+    ],
+    tag: 'รีวิวความงาม',
+    content: 'สวัสดีค่ะสาวๆ วันนี้แป้งรวบรวมพิกัดและประเมินผลหลังทดลองจริงในคลินิกความงามชั้นนำของไทยที่ใช้ยาสลายไขมันแท้สกัดจากสารธรรมชาติ ผ่าน อย. สยบปัญหาแก้มย้อยเหนียงซ้อน คัดมาให้ราคาประหยัดหลักพันต้นๆ สบายกระเป๋า รายละเอียดด้านล่างนี้เลยจ้า...'
+  }
+];
+
+// Helper ปลอดภัยในการอ่าน/บันทึก LocalStorage
+const safeLocalStorage = {
+  getItem: (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      console.warn('LocalStorage access is blocked or disabled', e);
+      return null;
+    }
+  },
+  setItem: (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      console.warn('LocalStorage save failed', e);
+    }
+  }
+};
+
+// ============================================================================
+// MAIN PRODUCTION APP COMPONENT
+// ============================================================================
+
+export default function App() {
+  // ---- 🌟 APP NAVIGATION & DESIGN STATES ----
+  const [currentTab, setCurrentTab] = useState('home'); // home, explore, review, community, profile
+  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [sortBy, setSortBy] = useState('popular'); // popular, priceAsc, priceDesc, rating
+
+  // ---- 📂 DYNAMIC DATABASE STATES (With Safe LocalStorage Persistence) ----
+  const [deals, setDeals] = useState(INITIAL_DEALS);
+  const [reviews, setReviews] = useState(() => {
+    const saved = safeLocalStorage.getItem('vela_reviews');
+    return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
+  });
+  const [forumPosts, setForumPosts] = useState(() => {
+    const saved = safeLocalStorage.getItem('vela_forum_posts');
+    return saved ? JSON.parse(saved) : INITIAL_FORUM_POSTS;
+  });
+  const [bookings, setBookings] = useState(() => {
+    const saved = safeLocalStorage.getItem('vela_bookings');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // ---- 🖼️ UI INTERACTIVE STATES ----
+  const [selectedDeal, setSelectedDeal] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  
+  // Toast Notification State
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState('success'); // success, info, danger
+
+  // Before/After Multi-touch Drag Slider positions
+  const [sliderPositions, setSliderPositions] = useState({});
+  const sliderRefs = useRef({});
+
+  // ---- 📝 FORM STATES ----
+  const [bookingName, setBookingName] = useState('');
+  const [bookingPhone, setBookingPhone] = useState('');
+  const [bookingDate, setBookingDate] = useState('');
+  const [newPostTitle, setNewPostTitle] = useState('');
+  const [newPostContent, setNewPostContent] = useState('');
+  const [newPostTag, setNewPostTag] = useState('ถามตอบปัญหา');
+  
+  const [newCommentText, setNewCommentText] = useState('');
+  const [newReviewText, setNewReviewText] = useState('');
+  const [newReviewCategory, setNewReviewCategory] = useState('ศัลยกรรมจมูก');
+  const [newReviewRating, setNewReviewRating] = useState(5);
+
+  // ---- 💾 DATA SYNCHRONIZATION EFFECT ----
+  useEffect(() => {
+    safeLocalStorage.setItem('vela_reviews', JSON.stringify(reviews));
+  }, [reviews]);
+
+  useEffect(() => {
+    safeLocalStorage.setItem('vela_forum_posts', JSON.stringify(forumPosts));
+  }, [forumPosts]);
+
+  useEffect(() => {
+    safeLocalStorage.setItem('vela_bookings', JSON.stringify(bookings));
+  }, [bookings]);
+
+  // ตั้งค่าธีมและควบคุม scroll ของบอดี้เมื่อ modal เปิด
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDarkMode]);
+
+  useEffect(() => {
+    if (showBookingModal || showCreatePostModal || showReviewModal) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => { document.body.style.overflow = 'unset'; };
+  }, [showBookingModal, showCreatePostModal, showReviewModal]);
+
+  // ---- 🛠️ GESTURE ENGINE (สำหรับแถบเลื่อน Before/After ลื่นไหลระดับ 60fps) ----
+  const triggerSliderMove = (reviewId, clientX) => {
+    const container = sliderRefs.current[reviewId];
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const percentage = Math.max(0, Math.min(100, (x / rect.width) * 100));
+    setSliderPositions(prev => ({ ...prev, [reviewId]: percentage }));
+  };
+
+  const handleTouchMove = (reviewId, event) => {
+    if (event.touches && event.touches[0]) {
+      triggerSliderMove(reviewId, event.touches[0].clientX);
+    }
+  };
+
+  const handleMouseMove = (reviewId, event) => {
+    if (event.buttons === 1) { // บังคับว่าต้องคลิกซ้ายค้างระหว่างลากเมาส์
+      triggerSliderMove(reviewId, event.clientX);
+    }
+  };
+
+  const getSliderPosition = (reviewId) => {
+    return sliderPositions[reviewId] !== undefined ? sliderPositions[reviewId] : 50;
+  };
+
+  // ---- 💬 INTERACTION LOGIC ----
+
+  // การกดโหวตถูกใจรีวิว
+  const handleLikeReview = (reviewId) => {
+    setReviews(prev => prev.map(rev => {
+      if (rev.id === reviewId) {
+        return {
+          ...rev,
+          likes: rev.isLiked ? rev.likes - 1 : rev.likes + 1,
+          isLiked: !rev.isLiked
+        };
+      }
+      return rev;
+    }));
+    
+    // แจ้งเตือนสั้นๆ สวยงาม
+    const matched = reviews.find(r => r.id === reviewId);
+    if (matched) {
+      setToastMessage(!matched.isLiked ? 'ส่งต่อแรงบันดาลใจความสวยแล้ว ✨' : 'ยกเลิกการถูกใจรีวิว');
+      setToastType('info');
+      setShowSuccessToast(true);
+      setTimeout(() => setShowSuccessToast(false), 2000);
+    }
+  };
+
+  // ส่งคอมเมนต์แสดงความเห็นตอบกลับรีวิว
+  const handleAddReviewComment = (reviewId, event) => {
+    event.preventDefault();
+    if (!newCommentText.trim()) return;
+
+    setReviews(prev => prev.map(rev => {
+      if (rev.id === reviewId) {
+        return {
+          ...rev,
+          comments: [
+            ...rev.comments,
+            {
+              id: 'c_' + Date.now(),
+              user: 'คุณออนนี่วีไอพี',
+              text: newCommentText,
+              date: 'เมื่อสักครู่'
+            }
+          ]
+        };
+      }
+      return rev;
+    }));
+    setNewCommentText('');
+    setToastMessage('แชร์ข้อความความคิดเห็นสำเร็จค่ะ 🎉');
+    setToastType('success');
+    setShowSuccessToast(true);
+    setTimeout(() => setShowSuccessToast(false), 2500);
+  };
+
+  // ตอบกระทู้ในเว็บบอร์ด VELA
+  const handleAddForumReply = (postId, event) => {
+    event.preventDefault();
+    if (!newCommentText.trim()) return;
+
+    setForumPosts(prev => prev.map(post => {
+      if (post.id === postId) {
+        return {
+          ...post,
+          replies: [
+            ...post.replies,
+            {
+              id: 'rep_' + Date.now(),
+              user: 'ผู้ใช้ทั่วไป (คุณ)',
+              text: newCommentText,
+              date: 'เมื่อสักครู่'
+            }
+          ]
+        };
+      }
+      return post;
+    }));
+    
+    // อัปเดตข้อมูลโพสต์ที่กำลังแสดงผลอยู่ในหน้าจอรายละเอียดด้วย
+    if (selectedPost && selectedPost.id === postId) {
+      setSelectedPost(prev => ({
+        ...prev,
+        replies: [
+          ...prev.replies,
+          {
+            id: 'rep_' + Date.now(),
+            user: 'ผู้ใช้ทั่วไป (คุณ)',
+            text: newCommentText,
+            date: 'เมื่อสักครู่'
+          }
+        ]
+      }));
+    }
+
+    setNewCommentText('');
+    setToastMessage('ขอบคุณที่ร่วมแชร์ข้อมูลที่เป็นประโยชน์กับเพื่อน ๆ ค่ะ 🌟');
+    setToastType('success');
+    setShowSuccessToast(true);
+    setTimeout(() => setShowSuccessToast(false), 2500);
+  };
+
+  // ดำเนินการออกรหัสส่วนลดและส่งจองสิทธิ์จริง
+  const handleBookingSubmit = (e) => {
+    e.preventDefault();
+    if (!bookingName.trim() || !bookingPhone.trim() || !bookingDate.trim()) return;
+
+    const voucherCode = `VELA-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const newBooking = {
+      id: 'bk_' + Date.now(),
+      dealId: selectedDeal.id,
+      dealTitle: selectedDeal.title,
+      clinicName: selectedDeal.clinicName,
+      price: selectedDeal.discountedPrice,
+      depositPrice: selectedDeal.depositPrice,
+      remainingPrice: selectedDeal.remainingPrice,
+      image: selectedDeal.image,
+      bookingName,
+      bookingPhone,
+      bookingDate,
+      voucherCode,
+      status: 'ยืนยันคิวแล้ว',
+      dateCreated: new Date().toLocaleDateString('th-TH')
+    };
+
+    setBookings(prev => [newBooking, ...prev]);
+    setShowBookingModal(false);
+    
+    setToastMessage(`คูปองล็อกโปรของคุณออกแล้ว: ${voucherCode} 🎉`);
+    setToastType('success');
+    setShowSuccessToast(true);
+    setTimeout(() => setShowSuccessToast(false), 6000);
+
+    // รีเซ็ตค่าในฟอร์มกรอก
+    setBookingName('');
+    setBookingPhone('');
+    setBookingDate('');
+  };
+
+  // ตั้งโพสต์หัวข้อกระทู้ใหม่ลงสู่ VELA Community
+  const handleCreatePostSubmit = (e) => {
+    e.preventDefault();
+    if (!newPostTitle.trim() || !newPostContent.trim()) return;
+
+    const newPost = {
+      id: 'p_' + Date.now(),
+      title: newPostTitle,
+      author: 'สมาชิก VELA ไทยแลนด์',
+      authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+      views: 12,
+      replies: [],
+      tag: newPostTag,
+      content: newPostContent
+    };
+
+    setForumPosts(prev => [newPost, ...prev]);
+    setShowCreatePostModal(false);
+    setNewPostTitle('');
+    setNewPostContent('');
+
+    setToastMessage('แชร์หัวข้อกระทู้ใหม่ของคุณเรียบร้อยแล้วค่ะ!');
+    setToastType('success');
+    setShowSuccessToast(true);
+    setTimeout(() => setShowSuccessToast(false), 3000);
+  };
+
+  // บันทึกคำขอรีวิวความประทับใจ
+  const handleCreateReviewSubmit = (e) => {
+    e.preventDefault();
+    if (!newReviewText.trim()) return;
+
+    const newReview = {
+      id: 'r_' + Date.now(),
+      userName: 'ผู้ใช้ทั่วไป (คุณ)',
+      userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+      clinicName: 'คลินิกพรีเมียมพันธมิตร VELA',
+      category: newReviewCategory,
+      date: 'เมื่อสักครู่',
+      rating: newReviewRating,
+      comment: newReviewText,
+      beforeImage: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=500&q=80',
+      afterImage: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',
+      likes: 0,
+      isLiked: false,
+      comments: []
+    };
+
+    setReviews(prev => [newReview, ...prev]);
+    setShowReviewModal(false);
+    setNewReviewText('');
+
+    setToastMessage('ขอบคุณสำหรับการแชร์ประสบการณ์สวยประทับใจค่ะ ✨');
+    setToastType('success');
+    setShowSuccessToast(true);
+    setTimeout(() => setShowSuccessToast(false), 3000);
+  };
+
+  // ยกเลิกสิทธิ์โปรคูปอง
+  const handleCancelBooking = (bookingId) => {
+    if (window.confirm('คุณต้องการยกเลิกการจองสิทธิ์โปรโมชั่นและคูปองใบนี้ใช่หรือไม่?')) {
+      setBookings(prev => prev.filter(b => b.id !== bookingId));
+      setToastMessage('ระบบได้ทำรายการยกเลิกดีลสิทธิ์ของคุณเรียบร้อยแล้ว');
+      setToastType('info');
+      setShowSuccessToast(true);
+      setTimeout(() => setShowSuccessToast(false), 3000);
+    }
+  };
+
+  // ---- 🔍 FILTERING AND SORTING LOGIC ----
+  const filteredAndSortedDeals = deals
+    .filter(deal => {
+      const matchesCategory = selectedCategory === 'all' || deal.category === selectedCategory;
+      const matchesSearch = deal.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            deal.clinicName.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'popular') return b.rating - a.rating;
+      if (sortBy === 'priceAsc') return a.discountedPrice - b.discountedPrice;
+      if (sortBy === 'priceDesc') return b.discountedPrice - a.discountedPrice;
+      if (sortBy === 'rating') return b.reviewsCount - a.reviewsCount;
+      return 0;
+    });
+
+  return (
+    <div className={`min-h-screen pb-24 transition-colors duration-300 ${isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50/50 text-slate-800'}`}>
+      
+      {/* ============================================================================
+          TOP HEADER CONTROLLER
+          ============================================================================ */}
+      <header className={`sticky top-0 z-40 backdrop-blur-xl border-b transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/80 border-slate-900' : 'bg-white/80 border-slate-150'}`}>
+        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+          
+          {/* Logo & Platform Name */}
+          <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => { setCurrentTab('home'); setSelectedDeal(null); setSelectedPost(null); }}>
+            <div className="w-10 h-10 bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/20 relative overflow-hidden transition-transform active:scale-95">
+              <div className="absolute bottom-0 left-0 w-5 h-5 bg-amber-200/40 rounded-tr-xl transform rotate-12 origin-bottom-left" />
+              <Sparkles className="w-5 h-5 text-white animate-pulse" />
+            </div>
+            <div>
+              <span className="text-xl font-black tracking-widest bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 bg-clip-text text-transparent">
+                VELA
+              </span>
+              <span className="text-[9px] block font-extrabold tracking-widest text-slate-400 dark:text-slate-500 -mt-1">THAILAND</span>
+            </div>
+          </div>
+
+          {/* Desktop Search Engine Quick Bar */}
+          <div className="hidden md:flex items-center gap-2 flex-1 max-w-sm mx-8">
+            <div className="relative w-full">
+              <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-slate-400" />
+              <input 
+                type="text" 
+                placeholder="ค้นหาศัลยกรรม คลินิก หรือดีลสุดฮิต..." 
+                className={`w-full pl-10 pr-4 py-2 rounded-full text-xs outline-none border focus:ring-2 focus:ring-orange-500 transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-200' : 'bg-slate-100 border-slate-200 text-slate-800'}`}
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (currentTab !== 'explore') setCurrentTab('explore');
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setIsDarkMode(!isDarkMode)} 
+              className={`p-2.5 rounded-full border transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 hover:bg-slate-800 text-amber-400' : 'bg-slate-100 border-slate-200 hover:bg-slate-200 text-slate-600'}`}
+              title={isDarkMode ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"}
+            >
+              {isDarkMode ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
+            </button>
+            <div className="bg-orange-500/10 text-orange-600 dark:text-orange-400 font-extrabold px-3.5 py-1.5 rounded-full text-xs hidden sm:flex items-center gap-1">
+              <Award className="w-3.5 h-3.5" /> พรีเมียม คลับ
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ============================================================================
+          DYNAMIC GLOBAL TOAST NOTIFICATION
+          ============================================================================ */}
+      {showSuccessToast && (
+        <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 w-[92%] max-w-sm bg-slate-900 text-white dark:bg-white dark:text-slate-900 p-4 rounded-3xl shadow-2xl flex items-center gap-3.5 border border-slate-800 dark:border-slate-200 animate-in fade-in slide-in-from-top-5 duration-300">
+          <div className={`p-2.5 rounded-2xl text-white ${toastType === 'success' ? 'bg-emerald-500' : toastType === 'info' ? 'bg-orange-500' : 'bg-rose-500'}`}>
+            <CheckCircle className="w-5 h-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-black text-xs truncate">{toastMessage}</p>
+            <p className="text-[10px] opacity-75 mt-0.5">ระบบเวลาความสวยบันทึกผลถาวรสำเร็จ</p>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================================
+          MAIN BODY PAGE WRAPPER
+          ============================================================================ */}
+      <main className="max-w-4xl mx-auto px-4 mt-6">
+
+        {/* SECTION A: หน้ารายละเอียดเชิงลึกของดีลที่ได้รับการจอง (Selected Deal Screen) */}
+        {selectedDeal ? (
+          <div className="space-y-6">
+            <button 
+              onClick={() => setSelectedDeal(null)} 
+              className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-orange-500 transition-colors py-2"
+            >
+              <ChevronLeft className="w-4 h-4" /> ย้อนกลับไปหน้าเดิม
+            </button>
+            
+            <div className={`rounded-3xl overflow-hidden border shadow-sm ${isDarkMode ? 'bg-slate-900/60 border-slate-900' : 'bg-white border-slate-150'}`}>
+              <div className="relative h-64 sm:h-96">
+                <img src={selectedDeal.image} alt={selectedDeal.title} className="w-full h-full object-cover" />
+                <div className="absolute top-4 left-4 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-black px-4 py-2 rounded-full shadow-lg">
+                  ดีลเด็ดลดแรง {selectedDeal.discountPercent}% OFF
+                </div>
+              </div>
+
+              <div className="p-6 space-y-6">
+                <div>
+                  <div className="flex flex-wrap gap-1.5 mb-2.5">
+                    {selectedDeal.tags.map((tag, i) => (
+                      <span key={i} className="bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[10px] font-black px-2.5 py-1 rounded-md">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h1 className="text-xl sm:text-2xl font-black leading-tight">
+                    {selectedDeal.title}
+                  </h1>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3.5 py-4 border-y border-dashed border-slate-200 dark:border-slate-800 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-slate-400">คลินิก:</span>
+                    <span className="font-extrabold text-orange-500">{selectedDeal.clinicName}</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-amber-500 font-bold">
+                    <Star className="w-4 h-4 fill-amber-500" />
+                    <span>{selectedDeal.rating}</span>
+                    <span className="text-slate-400 font-normal">({selectedDeal.reviewsCount} รีวิวจากคนไข้)</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-slate-400">
+                    <MapPin className="w-4 h-4" />
+                    <span>{selectedDeal.location}</span>
+                  </div>
+                </div>
+
+                {/* จุดเด่นการรักษา */}
+                <div className="space-y-3">
+                  <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider">จุดเด่นพรีเมียมของโปรแกรม</h3>
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    {selectedDeal.features.map((feat, idx) => (
+                      <div key={idx} className="p-3 bg-slate-100/50 dark:bg-slate-900/60 rounded-xl flex items-start gap-2 border border-slate-200/20">
+                        <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 leading-normal">{feat}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider">รายละเอียดการให้บริการ</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {selectedDeal.details}
+                  </p>
+                </div>
+
+                {/* ตารางการชำระเงินเพื่อความโปร่งใส */}
+                <div className="bg-slate-100/50 dark:bg-slate-900/40 p-4 rounded-2xl border border-slate-200/20 space-y-3 text-xs">
+                  <h4 className="font-extrabold flex items-center gap-1"><Zap className="w-4 h-4 text-orange-500" /> ข้อมูลยอดชำระเงินที่โปร่งใส</h4>
+                  <div className="space-y-2 divide-y divide-slate-200/50 dark:divide-slate-800/50">
+                    <div className="flex justify-between py-1.5">
+                      <span className="text-slate-400">ราคาคอร์สสุทธิ</span>
+                      <span className="font-bold">{selectedDeal.discountedPrice.toLocaleString()} ฿</span>
+                    </div>
+                    <div className="flex justify-between py-1.5 text-orange-500 font-black">
+                      <span>ยอดมัดจำที่ต้องจ่ายวันนี้ (เพื่อรับคูปองสิทธิ์)</span>
+                      <span>{selectedDeal.depositPrice.toLocaleString()} ฿</span>
+                    </div>
+                    <div className="flex justify-between py-1.5 text-emerald-500 font-extrabold">
+                      <span>ยอดค้างชำระหน้าคลินิกวันเข้ารับบริการ</span>
+                      <span>{selectedDeal.remainingPrice.toLocaleString()} ฿</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* บล็อกจองดีลสิทธิ์มัดจำ */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-orange-500/5 border border-orange-500/10">
+                  <div className="space-y-1">
+                    <span className="text-xs text-slate-400 line-through">ราคาปกติ {selectedDeal.originalPrice.toLocaleString()} ฿</span>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-2xl font-black text-orange-500">{selectedDeal.discountedPrice.toLocaleString()} ฿</span>
+                      <span className="text-[10px] text-orange-500/90 font-extrabold">(มัดจำจองล็อกสิทธิ์ดีล 1,000 ฿)</span>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => setShowBookingModal(true)}
+                    className="bg-gradient-to-r from-orange-500 to-rose-500 text-white font-extrabold text-xs py-3.5 px-8 rounded-full shadow-lg shadow-orange-500/25 hover:opacity-95 active:scale-95 transition-all text-center"
+                  >
+                    จองล็อกราคาพิเศษนี้ทันที
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : selectedPost ? (
+          // SECTION B: หน้ารายละเอียดกระทู้เว็บบอร์ด VELA (Selected Post Screen)
+          <div className="space-y-6">
+            <button 
+              onClick={() => setSelectedPost(null)} 
+              className="inline-flex items-center gap-2 text-xs font-black text-slate-500 hover:text-orange-500 transition-colors py-2"
+            >
+              <ChevronLeft className="w-4 h-4" /> ย้อนกลับไปบอร์ดสนทนา
+            </button>
+
+            <div className={`p-6 rounded-3xl border shadow-sm ${isDarkMode ? 'bg-slate-900/60 border-slate-900' : 'bg-white border-slate-150'}`}>
+              <div className="flex items-center gap-3 mb-4.5">
+                <img src={selectedPost.authorAvatar} alt={selectedPost.author} className="w-10 h-10 rounded-full object-cover" />
+                <div>
+                  <span className="font-extrabold text-xs block">{selectedPost.author}</span>
+                  <span className="text-[10px] text-slate-400 block mt-0.5">{selectedPost.tag} • อ่าน {selectedPost.views} ครั้ง</span>
+                </div>
+              </div>
+
+              <h1 className="text-base font-black mb-3">{selectedPost.title}</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-6 whitespace-pre-wrap">{selectedPost.content}</p>
+
+              {/* รายการตอบกลับและความคิดเห็นของกระทู้นั้นๆ */}
+              <div className="border-t border-dashed border-slate-200 dark:border-slate-800 pt-6 space-y-4">
+                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">ความคิดเห็นของสาวกความงาม ({selectedPost.replies.length})</h3>
+                
+                {selectedPost.replies.length > 0 ? (
+                  <div className="space-y-3.5">
+                    {selectedPost.replies.map((reply) => (
+                      <div key={reply.id} className="p-3.5 bg-slate-100/50 dark:bg-slate-900/60 rounded-2xl text-xs space-y-1 border border-slate-200/5">
+                        <div className="flex justify-between font-bold items-center mb-1">
+                          <span className="text-orange-500">{reply.user}</span>
+                          <span className="text-[10px] text-slate-400 font-normal">{reply.date}</span>
+                        </div>
+                        <p className="text-slate-500 dark:text-slate-450 leading-relaxed">{reply.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-400 italic py-2">ยังไม่มีข้อความตอบกลับในขณะนี้ ร่วมเป็นคนแรกที่ช่วยเหลือเพื่อนนัดคิวศัลยกรรมได้เลยค่ะ</p>
+                )}
+
+                <form onSubmit={(e) => handleAddForumReply(selectedPost.id, e)} className="flex items-center gap-2 mt-5">
+                  <input 
+                    type="text" 
+                    placeholder="พิมพ์แสดงความคิดเห็นช่วยเหลือเพื่อน..." 
+                    className={`flex-1 px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`}
+                    value={newCommentText}
+                    onChange={(e) => setNewCommentText(e.target.value)}
+                  />
+                  <button type="submit" className="p-3 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition-colors">
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        ) : (
+          // SECTION C: ควบคุมแท็บเมนูทั้งหมด
+          <div>
+            {/* ===================== TAB 1: HOME (หน้าหลักสไตล์เกาหลีพรีเมียม) ===================== */}
+            {currentTab === 'home' && (
+              <div className="space-y-8">
+                
+                {/* แบนเนอร์หลักโปรโมชั่นต้อนรับของ VELA */}
+                <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-orange-600 via-rose-500 to-amber-500 text-white p-6 sm:p-10 shadow-xl shadow-orange-500/10">
+                  <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none">
+                    <Sparkles className="w-64 h-64" />
+                  </div>
+                  <div className="max-w-md relative z-10 space-y-4">
+                    <span className="bg-white/20 text-white text-[10px] font-black tracking-widest uppercase px-3 py-1.5 rounded-full backdrop-blur-md inline-block">
+                      💫 คลินิกบิวตี้ & ดีลศัลยกรรมอันดับ #1 ของไทย
+                    </span>
+                    <h2 className="text-2xl sm:text-4xl font-black leading-tight">
+                      ช่วงเวลาแห่งความสวยงาม ย้อนเยาว์วัยผิวพรรณกับ VELA
+                    </h2>
+                    <p className="text-xs sm:text-sm text-orange-50 opacity-90 leading-relaxed">
+                      เราคัดสรรมูลค่ารีวิวเปรียบเทียบภาพผลลัพธ์จากคนไข้จริง ผ่านระบบการยืนยันตัวตน เพื่อช่วยคุ้มครองสิทธิ์และความปลอดภัยสูงสุดให้กับคุณ
+                    </p>
+                    <div className="pt-2">
+                      <button 
+                        onClick={() => setCurrentTab('explore')} 
+                        className="bg-white text-orange-600 hover:bg-orange-50 font-black text-xs px-6 py-3 rounded-full shadow-lg hover:shadow-xl transition-all inline-flex items-center gap-1.5"
+                      >
+                        สำรวจสิทธิ์ดีลพิเศษ <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* หมวดหมู่ทั้งหมด */}
+                <div>
+                  <h3 className="font-black text-xs uppercase tracking-widest text-slate-450 dark:text-slate-500 mb-3">ค้นหาตามประเภทความสวย</h3>
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          setSelectedCategory(cat.id);
+                          setCurrentTab('explore');
+                        }}
+                        className={`p-4 rounded-2xl border text-center transition-all hover:-translate-y-1 hover:shadow-md ${
+                          selectedCategory === cat.id 
+                            ? 'border-orange-500 bg-orange-500/10 text-orange-600 font-extrabold' 
+                            : isDarkMode ? 'border-slate-900 bg-slate-900/30 text-white hover:bg-slate-900' : 'border-slate-150 bg-white text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="text-2xl block mb-2">{cat.icon}</span>
+                        <span className="text-[11px] truncate block font-extrabold">{cat.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* โปรเด็ดประจำสัปดาห์ */}
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="font-extrabold text-xs uppercase tracking-widest text-slate-450 dark:text-slate-500 flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-rose-500 animate-pulse" /> ดีลเด็ดล็อกโปรโมชั่นสิทธิ์
+                      </h3>
+                    </div>
+                    <button onClick={() => setCurrentTab('explore')} className="text-xs font-bold text-orange-500 hover:underline flex items-center gap-1">
+                      ดูโปรทั้งหมด <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {deals.slice(0, 2).map((deal) => (
+                      <div 
+                        key={deal.id}
+                        onClick={() => setSelectedDeal(deal)}
+                        className={`group rounded-2xl overflow-hidden border shadow-sm hover:shadow-lg transition-all hover:-translate-y-0.5 cursor-pointer ${
+                          isDarkMode ? 'bg-slate-900/40 border-slate-900' : 'bg-white border-slate-150'
+                        }`}
+                      >
+                        <div className="relative h-44 overflow-hidden">
+                          <img src={deal.image} alt={deal.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                          <div className="absolute top-3 left-3 bg-gradient-to-r from-orange-500 to-rose-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-md">
+                            ประหยัดสูงถึง {deal.discountPercent}%
+                          </div>
+                        </div>
+                        <div className="p-4 space-y-2">
+                          <span className="text-[9px] uppercase font-bold text-slate-450 block">{deal.clinicName}</span>
+                          <h4 className="font-bold text-xs line-clamp-2 leading-tight group-hover:text-orange-500 transition-colors">
+                            {deal.title}
+                          </h4>
+                          <div className="flex items-center gap-1.5 pt-1">
+                            <span className="text-[11px] text-slate-400 line-through">ปกติ {deal.originalPrice.toLocaleString()} ฿</span>
+                            <span className="text-sm font-black text-orange-500">{deal.discountedPrice.toLocaleString()} ฿</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* แถบเลื่อนก่อนหลัง (Before/After Slider Feature) */}
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h3 className="font-extrabold text-xs uppercase tracking-widest text-slate-450 dark:text-slate-500 flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4 text-emerald-500" /> ตัวอย่างผลการรักษา (เลื่อนแถบเปรียบเทียบ)
+                      </h3>
+                    </div>
+                    <button onClick={() => setCurrentTab('review')} className="text-xs font-bold text-orange-500 hover:underline flex items-center gap-1">
+                      รีวิวแบบสไลด์ทั้งหมด <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {reviews.slice(0, 1).map((review) => {
+                    const pos = getSliderPosition(review.id);
+                    return (
+                      <div key={review.id} className={`rounded-2xl border p-4 shadow-sm ${isDarkMode ? 'bg-slate-900/40 border-slate-900' : 'bg-white border-slate-150'}`}>
+                        <div className="flex items-center gap-3 mb-4">
+                          <img src={review.userAvatar} alt={review.userName} className="w-9 h-9 rounded-full object-cover" />
+                          <div>
+                            <span className="font-extrabold text-xs block">{review.userName}</span>
+                            <span className="text-[10px] text-slate-400">{review.clinicName} • {review.category}</span>
+                          </div>
+                        </div>
+
+                        {/* Gesture Drag Zone */}
+                        <div 
+                          ref={el => sliderRefs.current[review.id] = el}
+                          className="relative aspect-video w-full rounded-xl overflow-hidden select-none cursor-ew-resize mb-4"
+                          onTouchMove={(e) => handleTouchMove(review.id, e)}
+                          onMouseMove={(e) => handleMouseMove(review.id, e)}
+                        >
+                          {/* After image */}
+                          <img src={review.afterImage} alt="After" className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none" />
+                          <div className="absolute top-2 right-2 bg-rose-500/80 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 rounded pointer-events-none">หลังทำ (After)</div>
+
+                          {/* Before image overlay */}
+                          <div className="absolute top-0 left-0 h-full overflow-hidden" style={{ width: `${pos}%` }}>
+                            <img src={review.beforeImage} alt="Before" className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none" style={{ width: '100%' }} />
+                            <div className="absolute top-2 left-2 bg-slate-800/80 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 rounded pointer-events-none">ก่อนทำ (Before)</div>
+                          </div>
+
+                          {/* Central Line Handler */}
+                          <div className="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize" style={{ left: `${pos}%` }}>
+                            <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 bg-white rounded-full shadow-xl flex items-center justify-between px-0.5 border border-slate-200">
+                              <ChevronLeft className="w-3 text-orange-500" />
+                              <ChevronRight className="w-3 text-orange-500" />
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400 mb-4">{review.comment}</p>
+                        
+                        <div className="flex items-center gap-4 text-xs text-slate-400">
+                          <button onClick={() => handleLikeReview(review.id)} className={`flex items-center gap-1.5 transition-colors ${review.isLiked ? 'text-rose-500 font-bold' : 'hover:text-rose-500'}`}>
+                            <ThumbsUp className="w-4 h-4" /> รีวิวนี้ช่วยตัดสินใจได้เยอะ ({review.likes})
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+              </div>
+            )}
+
+            {/* ===================== TAB 2: EXPLORE (ดีลและโปรแกรมศัลยกรรมตกแต่ง) ===================== */}
+            {currentTab === 'explore' && (
+              <div className="space-y-6">
+                
+                {/* ส่วนการฟิลเตอร์และเรียงคะแนนแบบละเอียด */}
+                <div className="space-y-3">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-3.5 w-4 h-4 text-slate-400" />
+                    <input 
+                      type="text" 
+                      placeholder="พิมพ์ชื่อดีลความงาม, หมวดหมู่, หรือชื่อคลินิกใน VELA..." 
+                      className={`w-full pl-9 pr-4 py-3 rounded-2xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 transition-all ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-850'}`}
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                    <SlidersHorizontal className="w-4.5 h-4.5 text-slate-400 shrink-0" />
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() => setSelectedCategory(cat.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all ${
+                          selectedCategory === cat.id 
+                            ? 'bg-orange-500 text-white shadow-sm' 
+                            : isDarkMode ? 'bg-slate-900 border border-slate-800 text-white hover:bg-slate-800' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] text-slate-450 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-900">
+                    <span>พบทั้งหมด {filteredAndSortedDeals.length} บริการที่พร้อมให้คุณเข้าสิทธิ์</span>
+                    <div className="flex items-center gap-1.5">
+                      <span>จัดเรียงตาม:</span>
+                      <select 
+                        value={sortBy} 
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className={`outline-none bg-transparent font-bold text-orange-500 cursor-pointer ${isDarkMode ? 'bg-slate-950' : 'bg-slate-50'}`}
+                      >
+                        <option value="popular">คะแนนรีวิวยอดนิยม</option>
+                        <option value="priceAsc">เรียงราคาประหยัด ต่ำ ➡️ สูง</option>
+                        <option value="priceDesc">เรียงราคา พรีเมียม สูง ➡️ ต่ำ</option>
+                        <option value="rating">จำนวนผู้ยืนยันสิทธิ์เยอะสุด</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* แสดงผลรายการที่ฟิลเตอร์แล้ว */}
+                {filteredAndSortedDeals.length > 0 ? (
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {filteredAndSortedDeals.map((deal) => (
+                      <div 
+                        key={deal.id}
+                        onClick={() => setSelectedDeal(deal)}
+                        className={`group rounded-2xl overflow-hidden border shadow-sm hover:shadow-lg transition-all hover:-translate-y-0.5 cursor-pointer ${
+                          isDarkMode ? 'bg-slate-900/40 border-slate-900' : 'bg-white border-slate-150'
+                        }`}
+                      >
+                        <div className="relative h-44 overflow-hidden">
+                          <img src={deal.image} alt={deal.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                          <div className="absolute top-3 left-3 bg-rose-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-md">
+                            ลดแรง {deal.discountPercent}% OFF
+                          </div>
+                        </div>
+                        <div className="p-4 space-y-2">
+                          <span className="text-[9px] uppercase font-bold text-slate-400 block">{deal.clinicName}</span>
+                          <h4 className="font-extrabold text-xs line-clamp-2 leading-tight group-hover:text-orange-500 transition-colors">
+                            {deal.title}
+                          </h4>
+                          <div className="flex items-center justify-between pt-2">
+                            <span className="text-xs font-black text-orange-500">{deal.discountedPrice.toLocaleString()} ฿</span>
+                            <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                              <MapPin className="w-3 h-3" /> {deal.location.split(',')[0]}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-16 space-y-2">
+                    <HeartCrack className="w-10 h-10 mx-auto text-slate-400" />
+                    <p className="text-slate-400 text-xs">ไม่พบผลการสืบค้นโปรแกรมศัลยกรรมที่คุณระบุ กรุณาลองปรับการตั้งค่าใหม่</p>
+                  </div>
+                )}
+
+              </div>
+            )}
+
+            {/* ===================== TAB 3: REVIEWS (รวมรีวิวจริงทั้งหมด) ===================== */}
+            {currentTab === 'review' && (
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="font-black text-xs uppercase tracking-widest text-slate-450 dark:text-slate-500">กระดานเรื่องราวรีวิวของ VELA</h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5">ภาพก่อนหลังพร้อมประวัติคำยืนยันการรับรักษาจริงของเคสตัวจริง</p>
+                  </div>
+                  <button 
+                    onClick={() => setShowReviewModal(true)}
+                    className="bg-orange-500 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-md hover:bg-orange-600 transition-all flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> ตั้งรีวิวของคุณ
+                  </button>
+                </div>
+
+                <div className="space-y-6">
+                  {reviews.map((review) => {
+                    const pos = getSliderPosition(review.id);
+                    return (
+                      <div key={review.id} className={`rounded-2xl border p-4 shadow-sm ${isDarkMode ? 'bg-slate-900/40 border-slate-900' : 'bg-white border-slate-150'}`}>
+                        <div className="flex items-center gap-3 mb-4">
+                          <img src={review.userAvatar} alt={review.userName} className="w-9 h-9 rounded-full object-cover" />
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-extrabold text-xs block">{review.userName}</span>
+                              <span className="bg-emerald-500/10 text-emerald-500 text-[9px] font-black px-1.5 py-0.5 rounded">คนไข้ตัวจริง</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400 block mt-0.5">{review.clinicName} • {review.category}</span>
+                          </div>
+                        </div>
+
+                        {/* Interactive Gesture Slider */}
+                        <div 
+                          ref={el => sliderRefs.current[review.id] = el}
+                          className="relative aspect-video w-full rounded-xl overflow-hidden select-none cursor-ew-resize mb-4"
+                          onTouchMove={(e) => handleTouchMove(review.id, e)}
+                          onMouseMove={(e) => handleMouseMove(review.id, e)}
+                        >
+                          {/* After image */}
+                          <img src={review.afterImage} alt="After" className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none" />
+                          <div className="absolute top-2 right-2 bg-rose-500/80 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 rounded pointer-events-none">หลังทำ (After)</div>
+
+                          {/* Before image overlay */}
+                          <div className="absolute top-0 left-0 h-full overflow-hidden" style={{ width: `${pos}%` }}>
+                            <img src={review.beforeImage} alt="Before" className="absolute top-0 left-0 w-full h-full object-cover pointer-events-none" style={{ width: '100%' }} />
+                            <div className="absolute top-2 left-2 bg-slate-800/80 backdrop-blur-md text-white text-[9px] font-bold px-2 py-0.5 rounded pointer-events-none">ก่อนทำ (Before)</div>
+                          </div>
+
+                          {/* Slider controller handle bar */}
+                          <div className="absolute top-0 bottom-0 w-1 bg-white pointer-events-none" style={{ left: `${pos}%` }}>
+                            <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 bg-white rounded-full shadow-xl flex items-center justify-between px-0.5 border border-slate-200 pointer-events-auto cursor-ew-resize">
+                              <ChevronLeft className="w-3.5 h-3.5 text-orange-500" />
+                              <ChevronRight className="w-3.5 h-3.5 text-orange-500" />
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-slate-550 dark:text-slate-400 mb-4">{review.comment}</p>
+                        
+                        <div className="flex flex-col gap-4 pt-3.5 border-t border-dashed border-slate-200 dark:border-slate-800">
+                          <div className="flex items-center gap-4 text-xs text-slate-400">
+                            <button onClick={() => handleLikeReview(review.id)} className={`flex items-center gap-1.5 transition-colors ${review.isLiked ? 'text-rose-500 font-bold' : 'hover:text-rose-500'}`}>
+                              <ThumbsUp className="w-4 h-4" /> ช่วยให้เห็นภาพผลชัดเจนได้มาก ({review.likes})
+                            </button>
+                          </div>
+
+                          {/* แสดงความเห็นตอบกลับรีวิว */}
+                          <div className="space-y-2.5 bg-slate-100/50 dark:bg-slate-900/40 p-3 rounded-2xl">
+                            {review.comments && review.comments.map(c => (
+                              <div key={c.id} className="text-[11px] space-y-0.5">
+                                <span className="font-black text-orange-500">{c.user}</span> <span className="text-slate-500 dark:text-slate-400">{c.text}</span>
+                              </div>
+                            ))}
+                            <form onSubmit={(e) => handleAddReviewComment(review.id, e)} className="flex gap-2 items-center mt-2">
+                              <input 
+                                type="text" 
+                                placeholder="ถามคุณคนไข้รีวิวเรื่องแผลศัลยกรรม..." 
+                                className="flex-1 bg-white dark:bg-slate-950 text-[10px] rounded-lg px-3 py-1.5 border border-slate-200 dark:border-slate-850 outline-none"
+                                value={newCommentText}
+                                onChange={(e) => setNewCommentText(e.target.value)}
+                              />
+                              <button type="submit" className="p-1.5 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-lg">
+                                <Send className="w-3 h-3" />
+                              </button>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ===================== TAB 4: COMMUNITY (เว็บบอร์ดปรึกษาศัลยกรรม) ===================== */}
+            {currentTab === 'community' && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-black text-xs uppercase tracking-widest text-slate-450 dark:text-slate-500">เว็บบอร์ด VELA Community</h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5">มุมแลกเปลี่ยนเทคนิคประพฤติตน ลดอาการช้ำบวม และความสวยระดับเกาหลี</p>
+                  </div>
+                  <button 
+                    onClick={() => setShowCreatePostModal(true)}
+                    className="bg-purple-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-md hover:bg-purple-700 transition-all flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> สร้างกระทู้พูดคุย
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {forumPosts.map((post) => (
+                    <div 
+                      key={post.id} 
+                      onClick={() => setSelectedPost(post)}
+                      className={`p-4.5 rounded-2xl border flex items-center justify-between gap-4 cursor-pointer hover:border-purple-300 transition-all ${
+                        isDarkMode ? 'bg-slate-900/20 border-slate-900 hover:bg-slate-900/40' : 'bg-white border-slate-150 hover:bg-slate-50'
+                      }`}
+                    >
+                      <div className="space-y-1.5 truncate">
+                        <span className="text-[9px] font-black px-2 py-0.5 rounded bg-purple-500/10 text-purple-600">
+                          {post.tag}
+                        </span>
+                        <h4 className="font-extrabold text-xs truncate leading-normal">{post.title}</h4>
+                        <p className="text-[10px] text-slate-400">โดย {post.author} • ผู้ชม {post.views} ครั้ง</p>
+                      </div>
+                      <div className="shrink-0 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-200/5">
+                        <span className="font-black text-xs text-slate-600 dark:text-slate-300">{post.replies.length}</span>
+                        <span className="text-[9px] text-slate-400 block mt-0.5">ตอบ</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ===================== TAB 5: PROFILE & BOOKINGS (โปรไฟล์และจัดการข้อมูลส่วนตัว) ===================== */}
+            {currentTab === 'profile' && (
+              <div className="space-y-6">
+                
+                {/* ข้อมูลโปรไฟล์ผู้ใช้งาน */}
+                <div className={`p-6 rounded-3xl border shadow-sm text-center relative overflow-hidden ${isDarkMode ? 'bg-slate-900/50 border-slate-900' : 'bg-white border-slate-150'}`}>
+                  <div className="absolute top-4 right-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[9px] font-black px-3 py-1 rounded-full flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5" /> ยืนยันสิทธิ์ตัวตนแล้ว
+                  </div>
+                  <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Avatar" className="w-20 h-20 rounded-full mx-auto object-cover border-4 border-orange-500/20 mb-3" />
+                  <h3 className="font-extrabold text-sm">สิรินทรา ณ บางกอก (สมาชิกกิตติมศักดิ์ VELA)</h3>
+                  <p className="text-[10px] text-slate-400 mt-1">รหัสรับรองผู้ใช้จริง: VELA-MEMBER-99120</p>
+                </div>
+
+                {/* รายการคูปองและการจองล็อกสิทธิ์ในระบบ */}
+                <div>
+                  <h3 className="font-black text-xs uppercase tracking-widest text-slate-450 dark:text-slate-500 mb-3.5">คูปองจองโปรล็อกสิทธิ์บนระบบ VELA ของฉัน ({bookings.length})</h3>
+                  
+                  {bookings.length > 0 ? (
+                    <div className="space-y-3.5">
+                      {bookings.map((booking) => (
+                        <div 
+                          key={booking.id}
+                          className={`p-4.5 rounded-3xl border flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center ${
+                            isDarkMode ? 'bg-slate-900/30 border-slate-900' : 'bg-white border-slate-150'
+                          }`}
+                        >
+                          <div className="flex gap-3.5">
+                            <img src={booking.image} alt={booking.dealTitle} className="w-16 h-16 object-cover rounded-2xl" />
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-[9px] bg-emerald-500/10 text-emerald-600 font-bold px-2 py-0.5 rounded flex items-center gap-1">
+                                  <Clock className="w-3 h-3" /> {booking.status}
+                                </span>
+                                <span className="text-[9px] bg-purple-500/10 text-purple-600 font-black px-2 py-0.5 rounded flex items-center gap-1">
+                                  <Ticket className="w-3 h-3" /> คูปองโค้ด: {booking.voucherCode}
+                                </span>
+                              </div>
+                              <h4 className="font-extrabold text-xs line-clamp-1 leading-normal">{booking.dealTitle}</h4>
+                              <p className="text-[10px] text-slate-400 block mt-0.5">{booking.clinicName} • คิววันนัดตรวจ: {booking.bookingDate}</p>
+                            </div>
+                          </div>
+                          
+                          <div className="w-full sm:w-auto flex items-center justify-between sm:flex-col sm:items-end gap-2.5 pt-3 sm:pt-0 border-t sm:border-0 border-dashed border-slate-200 dark:border-slate-800">
+                            <div className="text-left sm:text-right">
+                              <p className="text-[9px] text-slate-400">จ่ายมัดจำแล้ว: {booking.depositPrice.toLocaleString()} ฿</p>
+                              <p className="font-black text-xs text-orange-500">เหลือจ่ายหน้าร้าน: {booking.remainingPrice.toLocaleString()} ฿</p>
+                            </div>
+                            <button 
+                              onClick={() => handleCancelBooking(booking.id)}
+                              className="text-[10px] font-black text-rose-500 hover:underline"
+                            >
+                              ยกเลิกสิทธิ์ดีลนี้
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={`p-10 rounded-3xl text-center border border-dashed ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
+                      <Calendar className="w-8 h-8 mx-auto text-slate-400 mb-2.5" />
+                      <p className="text-slate-450 dark:text-slate-500 text-xs font-bold">คุณยังไม่มีดีลการจองในขณะนี้</p>
+                      <p className="text-[10px] text-slate-400 mt-1">ลองเลือกโปรแกรมความงามเด็ดๆ ในระบบและกดจองสิทธิ์ดูสิคะ</p>
+                    </div>
+                  )}
+                </div>
+
+              </div>
+            )}
+          </div>
+        )}
+
+      </main>
+
+      {/* ============================================================================
+          MODAL INTERFACES (ระบบป๊อปอัพยืนยันพร้อมระบบจำลองการประมวลผล)
+          ============================================================================ */}
+
+      {/* 1. Modal ยืนยันการมัดจำล็อกสิทธิ์ (จองดีล) */}
+      {showBookingModal && selectedDeal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className={`w-full max-w-md rounded-3xl overflow-hidden shadow-2xl transform transition-all animate-in zoom-in-95 duration-200 ${isDarkMode ? 'bg-slate-900 text-white border border-slate-800' : 'bg-white text-slate-800'}`}>
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-extrabold text-xs uppercase tracking-wider text-orange-500 flex items-center gap-1">
+                  <Ticket className="w-4 h-4" /> ยืนยันล็อกสิทธิ์ดีล VELA
+                </h3>
+                <button onClick={() => setShowBookingModal(false)} className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="mb-4 p-3 bg-orange-500/10 rounded-xl flex gap-3 text-xs">
+                <img src={selectedDeal.image} alt={selectedDeal.title} className="w-12 h-12 rounded-lg object-cover" />
+                <div>
+                  <p className="font-bold text-orange-500 text-[10px]">{selectedDeal.clinicName}</p>
+                  <p className="font-bold line-clamp-1 leading-snug">{selectedDeal.title}</p>
+                  <p className="font-black text-orange-500 mt-0.5">{selectedDeal.discountedPrice.toLocaleString()} ฿</p>
+                </div>
+              </div>
+
+              <form onSubmit={handleBookingSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">ชื่อจริงผู้เข้าใช้บริการ (ตรงตามบัตรประชาชนจริง)</label>
+                  <input 
+                    type="text" 
+                    required 
+                    placeholder="กรุณากรอกชื่อและนามสกุลสะกดถูกต้อง" 
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                    value={bookingName}
+                    onChange={(e) => setBookingName(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">เบอร์โทรศัพท์ติดต่อได้สะดวก</label>
+                  <input 
+                    type="tel" 
+                    required 
+                    placeholder="เช่น 081-xxxxxxx" 
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                    value={bookingPhone}
+                    onChange={(e) => setBookingPhone(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">วันที่คาดหมายนัดตรวจคิวเบื้องต้น</label>
+                  <input 
+                    type="date" 
+                    required 
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                    value={bookingDate}
+                    onChange={(e) => setBookingDate(e.target.value)}
+                  />
+                </div>
+
+                <button type="submit" className="w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-xs py-3.5 rounded-xl hover:opacity-90 active:scale-95 transition-all">
+                  ยืนยันการรับสิทธิ์ดีลและออกรหัสส่วนลดคูปอง
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Modal เขียนตั้งหัวข้อกระทู้เว็บบอร์ด */}
+      {showCreatePostModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className={`w-full max-w-md rounded-3xl overflow-hidden shadow-2xl transform transition-all animate-in zoom-in-95 duration-200 ${isDarkMode ? 'bg-slate-900 text-white border border-slate-800' : 'bg-white text-slate-800'}`}>
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-extrabold text-xs uppercase tracking-wider">ตั้งกระทู้สนทนาแลกเปลี่ยนข้อมูล</h3>
+                <button onClick={() => setShowCreatePostModal(false)} className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreatePostSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">เลือกหัวข้อแท็กประเด็น</label>
+                  <select 
+                    value={newPostTag} 
+                    onChange={(e) => setNewPostTag(e.target.value)}
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                  >
+                    <option value="ถามตอบปัญหา">ถามตอบปัญหา</option>
+                    <option value="รีวิวความงาม">รีวิวความงาม</option>
+                    <option value="ปรึกษาศัลยกรรม">ปรึกษาศัลยกรรม</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">หัวข้อสนทนากระทู้</label>
+                  <input 
+                    type="text" 
+                    required 
+                    placeholder="พิมพ์หัวเรื่องให้ครอบคลุม เข้าใจและมีประโยชน์แก่ส่วนรวม..." 
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                    value={newPostTitle}
+                    onChange={(e) => setNewPostTitle(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">คำอธิบายรายละเอียด</label>
+                  <textarea 
+                    rows="4"
+                    required 
+                    placeholder="บรรยายข้อสงสัย ปัญหาความงาม หรือแบ่งปันประสบการณ์เรื่องผลหลังทำเพื่อให้เพื่อน ๆ เข้ามาช่วยเหลือให้ข้อแนะนำคุณได้..." 
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                    value={newPostContent}
+                    onChange={(e) => setNewPostContent(e.target.value)}
+                  />
+                </div>
+
+                <button type="submit" className="w-full bg-purple-600 text-white font-black text-xs py-3.5 rounded-xl hover:bg-purple-750 active:scale-95 transition-all">
+                  สร้างกระทู้ลง VELA Community
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Modal บันทึกส่งคำขอรีวิวรูปภาพก่อนทำหลังทำจริง */}
+      {showReviewModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className={`w-full max-w-md rounded-3xl overflow-hidden shadow-2xl transform transition-all animate-in zoom-in-95 duration-200 ${isDarkMode ? 'bg-slate-900 text-white border border-slate-800' : 'bg-white text-slate-800'}`}>
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-extrabold text-xs uppercase tracking-wider">แชร์ผลลัพธ์และความภูมิใจสไตล์คุณ</h3>
+                <button onClick={() => setShowReviewModal(false)} className="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreateReviewSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">เลือกบริการหัตถการทางการแพทย์</label>
+                  <select 
+                    value={newReviewCategory} 
+                    onChange={(e) => setNewReviewCategory(e.target.value)}
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                  >
+                    <option value="ศัลยกรรมจมูก">ศัลยกรรมจมูก</option>
+                    <option value="ทำตา 2 ชั้น">ทำตา 2 ชั้น</option>
+                    <option value="ฟิลเลอร์ใต้ตา">ฟิลเลอร์ใต้ตา</option>
+                    <option value="เลเซอร์หน้าใส">เลเซอร์หน้าใส</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">ระดับคะแนนความพอใจประทับใจคลินิก (1-5)</label>
+                  <input 
+                    type="number" 
+                    min="1" 
+                    max="5"
+                    required 
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                    value={newReviewRating}
+                    onChange={(e) => setNewReviewRating(parseInt(e.target.value))}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">บอกเล่าความพอใจการดูแลงดอาหารของคลินิกและแพทย์</label>
+                  <textarea 
+                    rows="3"
+                    required 
+                    placeholder="บรรยายข้อดี คุณหมอมือเบาไหม การติดตามเคสของคลินิก เพื่อแบ่งปันข้อเท็จจริงให้กับเพื่อนๆ ในกลุ่มค่ะ..." 
+                    className={`w-full px-4 py-3 rounded-xl text-xs outline-none border focus:ring-1 focus:ring-orange-500 ${isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                    value={newReviewText}
+                    onChange={(e) => setNewReviewText(e.target.value)}
+                  />
+                </div>
+
+                <div className="p-3 bg-orange-500/10 rounded-2xl text-[10px] text-orange-600 dark:text-orange-400 leading-normal">
+                  *เพื่อความรวดเร็วและเป็นส่วนตัว ระบบจำลองจะคัดกรองรูปโปรไฟล์และรูปเปรียบเทียบ Before/After จากฐานข้อมูลสุ่มมาประกอบเข้ากับข้อความของคุณโดยอัตโนมัติค่ะ
+                </div>
+
+                <button type="submit" className="w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white font-black text-xs py-3.5 rounded-xl hover:opacity-95 active:scale-95 transition-all">
+                  เผยแพร่รีวิวของคุณสาธารณะ
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================================
+          BOTTOM MOBILE NAVIGATION BAR (แถบเมนูด้านล่างสุดที่กระชับ เหมาะกับนิ้วสัมผัส)
+          ============================================================================ */}
+      <nav className={`fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-md transition-colors duration-300 ${isDarkMode ? 'bg-slate-950/90 border-slate-900' : 'bg-white/95 border-slate-150'}`}>
+        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-around">
+          
+          <button 
+            onClick={() => { setCurrentTab('home'); setSelectedDeal(null); setSelectedPost(null); }} 
+            className={`flex flex-col items-center gap-1.5 flex-1 py-1 transition-all ${currentTab === 'home' && !selectedDeal && !selectedPost ? 'text-orange-500 scale-105' : 'text-slate-400 hover:text-slate-500'}`}
+          >
+            <Sparkles className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-black">หน้าแรก</span>
+          </button>
+
+          <button 
+            onClick={() => { setCurrentTab('explore'); setSelectedDeal(null); setSelectedPost(null); }} 
+            className={`flex flex-col items-center gap-1.5 flex-1 py-1 transition-all ${currentTab === 'explore' || (selectedDeal && currentTab === 'explore') ? 'text-orange-500 scale-105' : 'text-slate-400 hover:text-slate-500'}`}
+          >
+            <Search className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-black">ค้นหาดีล</span>
+          </button>
+
+          <button 
+            onClick={() => { setCurrentTab('review'); setSelectedDeal(null); setSelectedPost(null); }} 
+            className={`flex flex-col items-center gap-1.5 flex-1 py-1 transition-all ${currentTab === 'review' ? 'text-orange-500 scale-105' : 'text-slate-400 hover:text-slate-500'}`}
+          >
+            <ImageIcon className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-black">รีวิวสวย</span>
+          </button>
+
+          <button 
+            onClick={() => { setCurrentTab('community'); setSelectedDeal(null); setSelectedPost(null); }} 
+            className={`flex flex-col items-center gap-1.5 flex-1 py-1 transition-all ${currentTab === 'community' || (selectedPost && currentTab === 'community') ? 'text-orange-500 scale-105' : 'text-slate-400 hover:text-slate-500'}`}
+          >
+            <MessageSquare className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-black">บอร์ดคุย</span>
+          </button>
+
+          <button 
+            onClick={() => { setCurrentTab('profile'); setSelectedDeal(null); setSelectedPost(null); }} 
+            className={`flex flex-col items-center gap-1.5 flex-1 py-1 transition-all ${currentTab === 'profile' ? 'text-orange-500 scale-105' : 'text-slate-400 hover:text-slate-500'}`}
+          >
+            <User className="w-4.5 h-4.5" />
+            <span className="text-[10px] font-black">บัญชีฉัน</span>
+          </button>
+
+        </div>
+      </nav>
+
+    </div>
+  );
+}
+
+```
